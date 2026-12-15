@@ -1,0 +1,28 @@
+{
+  "name": "stm32-eda-migrate",
+  "uuid": "6bd0a9a2cfe14fd8ab3beac481c04397",
+  "displayName": "STM32 换芯移植助手",
+  "description": "从当前原理图提取换芯接口清单并交给 Codex",
+  "version": "0.1.0",
+  "publisher": "11Wang07",
+  "engines": {
+    "eda": ">=4.1.126 <5.0.0"
+  },
+  "activationEvents": {},
+  "entry": "./dist/index",
+  "headerMenus": {
+    "sch": [
+      {
+        "id": "migration",
+        "title": "换芯移植",
+        "menuItems": [
+          {
+            "id": "exportInterfaces",
+            "title": "导出接口清单给 AI",
+            "registerFn": "exportInterfaces"
+          }
+        ]
+      }
+    ]
+  }
+}

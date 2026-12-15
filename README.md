@@ -4,6 +4,8 @@
 
 #嘉立创EDA AI生态热身赛
 
+**在嘉立创 EDA 内开始**　[下载换芯助手扩展包](https://raw.githubusercontent.com/11Wang07/stm32-eda-firmware-agent/main/extension/stm32-eda-migrate.eext)。在专业版打开「设置 → 扩展 → 扩展管理器 → 导入扩展」，选择下载的 .eext 并启用。打开原理图页，点击「换芯移植 → 导出接口清单给 AI」，将 migration-interfaces.json 保存到固件工作区。在 Codex 输入「$stm32-eda-migrate 读取 migration-interfaces.json，列出换芯前需要确认的接口」。首版导出网络名、连接端点和原始网表，目标 GPIO 分配由助手结合器件资料与用户约束核对。
+
 **初次使用**　[下载、调用、三轮提示词和作者验收步骤](docs/start-here.md) · [观看中文使用教程（MP4）](docs/first-run.mp4)
 
 #嘉立创EDA CLI API AI硬件开发工具生态热身赛
