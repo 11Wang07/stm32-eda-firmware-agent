@@ -13,17 +13,21 @@
 **参赛赛道**　AI Agent 赛道  
 **项目状态**　赛事立项阶段。下文是开发目标，固件生成、实板烧录和测试尚待实现与验证。
 
-## STM32F103C8T6 换到 STM32F103ZET6
+## STM32F103C8T6 换到 STC8G1K08
 
-> 新功能加入后构建失败。读取旧板工程、链接脚本、map 和失败日志。先判断是 Flash、SRAM 还是分区设置导致失败，列出依据。若确需扩大 Flash，保留旧板已确认的全部接口，为 ZET6 输出原理图改版、固件改动和回归计划。
+一块面板控制板要保留原来的七针线束：一路全双工串口、两个按键输入、一路 LED 输出和两路独立占空比的 PWM。本例选 **STC8G1K08-38I-TSSOP20**，把这七根应用信号从 STM32 移植到 8051 平台。目标芯片有 8 KB 程序 Flash，适合先评估精简后的控制功能能否装入。[宏晶型号与资源表](https://stcmicro.com/cn/stc/stc8g1k08.html)
 
-先看链接器报错指向 FLASH 还是 RAM，再查各段放置地址。举例说，若应用的 Flash 装载段合计 60 KiB，旧芯片额定 64 KiB，项目另给 bootloader 预留 8 KiB，则应用区只有 56 KiB，至少差 4 KiB。计算时计入已初始化数据的 Flash 装载副本，另查分区对齐和参数存储区。若溢出的是运行期堆栈，应另做 SRAM 分析。
+> $stm32-eda-migrate 读取旧板原理图或扩展导出的 migration-interfaces.json，以及旧固件。目标是 STC8G1K08-38I-TSSOP20。先问清 J1 针序、供电与接口电平、串口波特率、按键极性、LED 上电状态、PWM 频率和下载接线。保留已确认的接口，输出原理图改线表、8051 驱动改动和回归步骤；未确认的焊盘号标为待核对。
 
-| 层次 | 确认换芯后如何修改 | 如何检查 |
+| J1 | 旧板功能 | 新板设计与核对重点 |
 | --- | --- | --- |
-| 原理图与 PCB | 从 C8T6 的 LQFP48 改用 ZET6 的 LQFP144（512 KiB Flash）。按信号名重新接到目标符号，逐脚核对封装焊盘、电源地、模拟电源、去耦、复位、BOOT、晶振和 SWD。更新 BOM 及 PCB 封装和布线。 | 例如保留 USART1 默认映射时，两颗芯片的 TX 均称 PA9，但 LQFP48 的 PA9 是 30 脚，LQFP144 的 PA9 是 101 脚。用两份数据手册和导出网表核对每一行，完成 ERC 及 PCB 设计规则检查。 |
-| 固件 | 按目标芯片选择 CMSIS 器件宏、启动文件与中断向量。在 STM32CubeF1 中由 STM32F103xB 切换到 STM32F103xE。按新分区更新链接脚本、向量表偏移、引导及参数区擦写配置，复查晶振频率和 APB 定时器时钟。 | 全量重建，核对 map 中各段地址、容量余量和分区边界。保留 bootloader 的项目另测升级及掉电后参数读回。 |
-| 功能 | 沿用旧板串口协议、连接器针序、输入有效电平、输出初始状态及 PWM 参数。 | SWD 下载后，断电重启；逐项复测串口、输入输出和 PWM，交付串口记录和波形。没有新板时，实测项标为待验证。 |
+| 1、2 | PA9 / PA10，串口 TX / RX | 选择一组 UART，按 MCU 方向接回 DBG_TX / DBG_RX。核对复用选择、波特率误差及串口 ISP 下载时外部设备是否占线。 |
+| 3、4、5 | PB0 / PB1 两个按键，PB12 控制 LED | 分配三个空闲 I/O，保留上拉、按下读低和 LED 高有效；设置端口模式并检查复位到初始化期间的电平。 |
+| 6、7 | PA0 / PA1，两路 1 kHz PWM | 选两路可同时引出的 PCA/CCP 通道，核对封装脚与 UART 是否冲突。按目标系统时钟计算 PCA 时基，分别设置两路占空比。 |
+
+**改图与固件。** 根据 TSSOP20 引脚图逐网填写“网络 → STC 端口 → 物理脚号 → J1 针号”，同时重画供电、去耦和 ISP 接口。用目标 8051 工具链移植串口命令处理、GPIO 和 PCA 初始化，检查中断向量、变量存储区及栈空间。以目标构建产物检查 Flash 和 RAM 用量，再决定是否保留全部功能。
+
+**验收（待实测）。** 通过 STC-ISP 下载后断电重启，以 115200 8N1 复测串口与按键，切换 LED；在 J1.6 和 J1.7 同时测量 1 kHz 波形，确认 25% / 75% 占空比可交换。保存目标构建报告、串口记录和波形。[STC8G 系列手册](https://www.stcmicro.com/datasheet/STC8G-cn.pdf)
 
 ## STM32F103C8T6 换到 esp32-s3
 
@@ -108,7 +112,6 @@
 
 - [赛事官网及交付要求](https://oshwhub.com/activities/ai-hardware-tool-ecosystem) · [赛事 FAQ](https://oshwhub.com/article/article_lmhssouw)
 - [lceda-layout-skill 的原生工程验收方法](https://github.com/staystrongluo-eng/lceda-layout-skill) · [AgentEDA-Flow 的逐项验收表](https://github.com/linxi27667/agent-eda-flow/blob/main/ACCEPTANCE.md) · [PCB Doctor 的网表与固件核验案例](https://github.com/lsaac1208/pcb-doctor)
-- [ST STM32F103ZE 数据手册](https://www.st.com/resource/en/datasheet/stm32f103ze.pdf)
 
 - [嘉立创 EDA 专业版 CLI 文档](https://prodocs.lceda.cn/cn/api/guide/cli.html)
 - [ST STM32F103C8 数据手册](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf)
