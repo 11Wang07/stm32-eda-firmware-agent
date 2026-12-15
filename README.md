@@ -4,6 +4,8 @@
 
 #嘉立创EDA AI生态热身赛
 
+**初次使用**　[下载、调用、三轮提示词和作者验收步骤](docs/start-here.md) · [观看中文使用教程（MP4）](docs/first-run.mp4)
+
 #嘉立创EDA CLI API AI硬件开发工具生态热身赛
 
 **参赛赛道**　AI Agent 赛道  
