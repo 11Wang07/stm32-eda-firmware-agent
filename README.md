@@ -11,6 +11,8 @@
 
 ## 场景与痛点
 
+**本地试用**　在 Codex 中打开本仓库根目录并新建对话，输入 `$stm32-eda-migrate 运行 C8 到 S3 示例，报告正常和故障测试结果`。[Skill 入口](.agents/skills/stm32-eda-migrate/SKILL.md)随仓库提供。要在嘉立创 EDA 专业版看图，请用嘉立创 EDA 文件迁移助手选择 KiCad，转换示例里的 target.sch，并保留同目录的 target-cache.lib；随后在专业版「文件 → 导入 → 嘉立创EDA（专业版）」中导入转换结果。旧板对应 source.sch 和 source-cache.lib。[官方转换说明](https://prodocs.lceda.cn/cn/import-export/easyeda-pro-format-converter/)
+
 项目面向 STM32 控制板的首板调试和硬件改版，目标用户是根据原理图开发固件的嵌入式工程师，以及同时负责软硬件的小团队。
 
 首板调试前，工程师需要逐项核对物理引脚、外设复用和时钟配置。硬件改版后，还要把接线变化同步到固件。例如 USART1 从 PA9/PA10 迁移到 PB6/PB7 时，即使固件编译成功，遗漏 AFIO 重映射配置也会导致新接口无响应。
